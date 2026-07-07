@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HaloApp · Chat Modern</title>
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet" />
+
+    <style>
+        /* ============================================================
+                   ROOT — Tema default (Ungu)
+                   ============================================================ */
+        :root {
+            --primary: #7c3aed;
+            --primary-light: #8b5cf6;
+            --primary-dark: #5b21b6;
+            --primary-glow: rgba(124, 58, 237, 0.30);
+            --bg: #0f0a1a;
+            --bg-surface: #1a1228;
+            --bg-card: rgba(30, 18, 50, 0.75);
+            --bg-input: rgba(255, 255, 255, 0.05);
+            --text: #f0ecff;
+            --text-secondary: #b8b0d0;
+            --text-muted: #7a72a0;
+            --border: rgba(180, 120, 255, 0.12);
+            --shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-full: 40px;
+            --font: 'Inter', system-ui, sans-serif;
+            --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            --online: #34d399;
+            --offline: #6b7280;
+            --sent-msg: #7c3aed;
+            --received-msg: rgba(255, 255, 255, 0.06);
+        }
+
+        /* ---------- Reset & Base ---------- */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            height: 100%;
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        /* ---------- Scrollbar ---------- */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 20px;
+        }
+
+        /* ============================================================
+                   SPLASH / LOADING
+                   ============================================================ */
+        #splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #splash.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #splash .logo {
+            font-size: 64px;
+            margin-bottom: 12px;
+            animation: pulseLogo 1.6s ease-in-out infinite;
+        }
+        #splash .logo i {
+            background: linear-gradient(135deg, var(--primary-light), #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        @keyframes pulseLogo {
+            0%,
+            100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 20px var(--primary-glow));
+            }
+            50% {
+                transform: scale(1.12);
+                filter: drop-shadow(0 0 50px var(--primary-glow));
+            }
+        }
+        #splash h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, var(--primary-light), #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        #splash .loader {
+            margin-top: 28px;
+            width: 180px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        #splash .loader .bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-light), #a78bfa);
+            border-radius: 10px;
+            animation: loadBar 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            box-shadow: 0 0 30px var(--primary-glow);
+        }
+        @keyframes loadBar {
+            0% {
+                width: 0%;
+            }
+            100% {
+                width: 100%;
+            }
+        }
+        #splash .credit {
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+        #splash .credit span {
+            color: var(--primary-light);
+            font-weight: 500;
+        }
+
+        /* ============================================================
+                   AUTH — Registrasi & Login
+                   ============================================================ */
+        #auth-container {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(8, 4, 20, 0.85);
+            backdrop-filter: blur(24px);
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            padding: 20px;
+        }
+        #auth-container.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .auth-box {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 40px 36px 36px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: var(--shadow);
+            animation: floatIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes floatIn {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .auth-box .auth-icon {
+            text-align: center;
+            font-size: 44px;
+            margin-bottom: 6px;
+        }
+        .auth-box .auth-icon i {
+            background: linear-gradient(135deg, var(--primary-light), #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .auth-box h2 {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .auth-box .sub {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .auth-box .form-group {
+            margin-bottom: 16px;
+        }
+        .auth-box .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .auth-box .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+            transition: border var(--transition), box-shadow var(--transition);
+            font-family: var(--font);
+        }
+        .auth-box .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 24px var(--primary-glow);
+        }
+        .auth-box .form-group input::placeholder {
+            color: var(--text-muted);
+        }
+        .auth-box .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: var(--font);
+            margin-top: 4px;
+        }
+        .auth-box .btn-primary:hover {
+            background: var(--primary-light);
+            transform: scale(1.02);
+            box-shadow: 0 0 40px var(--primary-glow);
+        }
+        .auth-box .auth-switch {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .auth-box .auth-switch a {
+            color: var(--primary-light);
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color var(--transition);
+        }
+        .auth-box .auth-switch a:hover {
+            color: #a78bfa;
+        }
+        .auth-box .error-msg {
+            color: #f87171;
+            font-size: 13px;
+            margin-top: 8px;
+            text-align: center;
+            min-height: 20px;
+        }
+        .auth-box .success-msg {
+            color: #34d399;
+            font-size: 13px;
+            margin-top: 8px;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        /* ============================================================
+                   APP UTAMA
+                   ============================================================ */
+        #app {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            background: var(--bg);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+        #app.visible {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* ---------- Sidebar ---------- */
+        .app-sidebar {
+            width: 280px;
+            min-width: 280px;
+            height: 100%;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 16px 12px 12px;
+            overflow: hidden;
+        }
+        .app-sidebar .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px 12px 4px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .app-sidebar .sidebar-header .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 20px;
+        }
+        .app-sidebar .sidebar-header .brand i {
+            color: var(--primary-light);
+            font-size: 22px;
+        }
+        .app-sidebar .sidebar-header .brand span {
+            background: linear-gradient(135deg, var(--primary-light), #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .app-sidebar .sidebar-header .settings-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+            transition: color var(--transition), transform var(--transition);
+            padding: 4px;
+        }
+        .app-sidebar .sidebar-header .settings-btn:hover {
+            color: var(--primary-light);
+            transform: rotate(60deg);
+        }
+
+        .app-sidebar .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 4px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .app-sidebar .user-profile .avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .app-sidebar .user-profile .info {
+            flex: 1;
+            min-width: 0;
+        }
+        .app-sidebar .user-profile .info .name {
+            font-weight: 600;
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .app-sidebar .user-profile .info .status {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .app-sidebar .user-profile .info .status i {
+            color: var(--online);
+            font-size: 10px;
+            margin-right: 4px;
+        }
+
+        .app-sidebar .search-users {
+            padding: 12px 0;
+            flex-shrink: 0;
+        }
+        .app-sidebar .search-users input {
+            width: 100%;
+            padding: 10px 14px 10px 38px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: border var(--transition);
+            font-family: var(--font);
+            position: relative;
+        }
+        .app-sidebar .search-users input:focus {
+            border-color: var(--primary);
+        }
+        .app-sidebar .search-users input::placeholder {
+            color: var(--text-muted);
+        }
+        .app-sidebar .search-users .search-icon {
+            position: relative;
+        }
+        .app-sidebar .search-users .search-icon i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .app-sidebar .user-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+        .app-sidebar .user-list .user-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background var(--transition), transform var(--transition);
+            margin-bottom: 2px;
+        }
+        .app-sidebar .user-list .user-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateX(4px);
+        }
+        .app-sidebar .user-list .user-item.active {
+            background: rgba(124, 58, 237, 0.15);
+            border-left: 3px solid var(--primary);
+        }
+        .app-sidebar .user-list .user-item .avatar-sm {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 15px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .app-sidebar .user-list .user-item .info {
+            flex: 1;
+            min-width: 0;
+        }
+        .app-sidebar .user-list .user-item .info .name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .app-sidebar .user-list .user-item .info .last-msg {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .app-sidebar .user-list .user-item .badge-online {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--online);
+            flex-shrink: 0;
+            border: 2px solid var(--bg-surface);
+        }
+        .app-sidebar .user-list .user-item .badge-offline {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--offline);
+            flex-shrink: 0;
+            border: 2px solid var(--bg-surface);
+        }
+        .app-sidebar .user-list .user-item .time {
+            font-size: 10px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .app-sidebar .sidebar-footer {
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        .app-sidebar .sidebar-footer span {
+            color: var(--primary-light);
+            font-weight: 500;
+        }
+
+        /* ---------- Chat Area ---------- */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: var(--bg);
+            position: relative;
+        }
+
+        .chat-area .chat-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            background: var(--bg-surface);
+        }
+        .chat-area .chat-header .chat-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chat-area .chat-header .chat-user .avatar-md {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .chat-area .chat-header .chat-user .info .name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .chat-area .chat-header .chat-user .info .status {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .chat-area .chat-header .chat-user .info .status i {
+            color: var(--online);
+            font-size: 10px;
+            margin-right: 4px;
+        }
+        .chat-area .chat-header .actions {
+            display: flex;
+            gap: 12px;
+        }
+        .chat-area .chat-header .actions button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            transition: color var(--transition), transform var(--transition);
+            padding: 4px;
+        }
+        .chat-area .chat-header .actions button:hover {
+            color: var(--primary-light);
+            transform: scale(1.10);
+        }
+
+        /* ---------- Messages ---------- */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .chat-messages .msg {
+            max-width: 75%;
+            padding: 10px 16px;
+            border-radius: var(--radius);
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: msgIn 0.25s ease;
+        }
+        @keyframes msgIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .chat-messages .msg.sent {
+            align-self: flex-end;
+            background: var(--primary);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-messages .msg.received {
+            align-self: flex-start;
+            background: var(--received-msg);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+        .chat-messages .msg .time {
+            font-size: 10px;
+            opacity: 0.6;
+            margin-top: 4px;
+            display: block;
+        }
+        .chat-messages .msg .file-attachment {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 6px 12px;
+            border-radius: 8px;
+            margin-top: 4px;
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+        .chat-messages .msg .file-attachment:hover {
+            background: rgba(255, 255, 255, 0.10);
+        }
+        .chat-messages .msg .file-attachment i {
+            font-size: 20px;
+        }
+        .chat-messages .msg .file-attachment .file-name {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        .chat-messages .msg img.attached-img {
+            max-width: 200px;
+            border-radius: 8px;
+            margin-top: 4px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+        .chat-messages .empty-chat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            text-align: center;
+            gap: 8px;
+        }
+        .chat-messages .empty-chat i {
+            font-size: 48px;
+            opacity: 0.2;
+        }
+        .chat-messages .empty-chat p {
+            font-size: 14px;
+        }
+
+        /* ---------- Input ---------- */
+        .chat-input-area {
+            padding: 12px 20px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            flex-shrink: 0;
+            background: var(--bg-surface);
+        }
+        .chat-input-area .input-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            padding: 4px 6px 4px 16px;
+            transition: border var(--transition);
+        }
+        .chat-input-area .input-wrapper:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+        .chat-input-area .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 10px 0;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            font-family: var(--font);
+            min-height: 40px;
+        }
+        .chat-input-area .input-wrapper input::placeholder {
+            color: var(--text-muted);
+        }
+        .chat-input-area .input-wrapper .attach-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 6px 8px;
+            transition: color var(--transition), transform var(--transition);
+            border-radius: 50%;
+        }
+        .chat-input-area .input-wrapper .attach-btn:hover {
+            color: var(--primary-light);
+            transform: scale(1.10);
+        }
+        .chat-input-area .input-wrapper .attach-btn input[type="file"] {
+            display: none;
+        }
+        .chat-input-area .send-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: none;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .chat-input-area .send-btn:hover {
+            background: var(--primary-light);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px var(--primary-glow);
+        }
+        .chat-input-area .send-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ---------- Settings Modal ---------- */
+        #settings-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(12px);
+            padding: 20px;
+        }
+        #settings-modal.open {
+            display: flex;
+        }
+        #settings-modal .modal-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px 36px 28px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: var(--shadow);
+            animation: floatIn 0.35s ease;
+        }
+        #settings-modal .modal-box h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        #settings-modal .modal-box .sub {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        #settings-modal .modal-box .form-group {
+            margin-bottom: 16px;
+        }
+        #settings-modal .modal-box .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        #settings-modal .modal-box .form-group input[type="color"] {
+            width: 100%;
+            height: 48px;
+            padding: 4px;
+            background: transparent;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            outline: none;
+            transition: border var(--transition);
+        }
+        #settings-modal .modal-box .form-group input[type="color"]:focus {
+            border-color: var(--primary);
+        }
+        #settings-modal .modal-box .form-group input[type="text"] {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            font-family: var(--font);
+            transition: border var(--transition);
+        }
+        #settings-modal .modal-box .form-group input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+        #settings-modal .modal-box .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        #settings-modal .modal-box .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: var(--font);
+        }
+        #settings-modal .modal-box .modal-actions .btn-save {
+            background: var(--primary);
+            color: #fff;
+        }
+        #settings-modal .modal-box .modal-actions .btn-save:hover {
+            background: var(--primary-light);
+            transform: scale(1.02);
+        }
+        #settings-modal .modal-box .modal-actions .btn-close {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+        }
+        #settings-modal .modal-box .modal-actions .btn-close:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* ============================================================
+                   RESPONSIVE
+                   ============================================================ */
+        @media (max-width: 768px) {
+            .app-sidebar {
+                width: 100%;
+                min-width: unset;
+                height: auto;
+                max-height: 45vh;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 12px 10px;
+            }
+            #app {
+                flex-direction: column;
+            }
+            .chat-area {
+                flex: 1;
+                min-height: 55vh;
+            }
+            .chat-messages {
+                padding: 12px 16px;
+            }
+            .chat-messages .msg {
+                max-width: 90%;
+            }
+            .chat-input-area {
+                padding: 8px 12px 12px;
+            }
+            .auth-box {
+                padding: 28px 20px 24px;
+                margin: 12px;
+            }
+            #settings-modal .modal-box {
+                padding: 24px 20px;
+                margin: 12px;
+            }
+            .app-sidebar .user-list {
+                max-height: 180px;
+            }
+            .app-sidebar .sidebar-header .brand {
+                font-size: 17px;
+            }
+            .app-sidebar .user-profile .info .name {
+                font-size: 14px;
+            }
+            .chat-area .chat-header {
+                padding: 12px 16px;
+            }
+            .chat-area .chat-header .chat-user .info .name {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .app-sidebar .user-list .user-item {
+                padding: 8px 10px;
+            }
+            .app-sidebar .user-list .user-item .info .name {
+                font-size: 13px;
+            }
+            .chat-messages .msg {
+                font-size: 13px;
+                padding: 8px 12px;
+            }
+            .chat-input-area .input-wrapper {
+                padding: 2px 4px 2px 12px;
+            }
+            .chat-input-area .input-wrapper input {
+                font-size: 13px;
+                padding: 8px 0;
+                min-height: 34px;
+            }
+            .chat-input-area .send-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            .auth-box h2 {
+                font-size: 20px;
+            }
+            #splash .logo {
+                font-size: 48px;
+            }
+            #splash h1 {
+                font-size: 22px;
+            }
+        }
+
+        /* ============================================================
+                   TOAST NOTIFICATION
+                   ============================================================ */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 24px;
+            color: var(--text);
+            font-size: 14px;
+            box-shadow: var(--shadow);
+            z-index: 300;
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+            backdrop-filter: blur(12px);
+            max-width: 90%;
+        }
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+        #toast i {
+            margin-right: 10px;
+            color: var(--primary-light);
+        }
+
+        /* ============================================================
+                   FILE PREVIEW MODAL
+                   ============================================================ */
+        #file-preview-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 250;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 20px;
+        }
+        #file-preview-modal.open {
+            display: flex;
+        }
+        #file-preview-modal .preview-box {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            animation: floatIn 0.3s ease;
+            position: relative;
+        }
+        #file-preview-modal .preview-box img {
+            max-width: 100%;
+            max-height: 80vh;
+            display: block;
+        }
+        #file-preview-modal .preview-box .close-preview {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background var(--transition);
+        }
+        #file-preview-modal .preview-box .close-preview:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+        #file-preview-modal .preview-box .file-info {
+            padding: 12px 16px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #file-preview-modal .preview-box .file-info i {
+            color: var(--primary-light);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    SPLASH SCREEN
+    ============================================================ -->
+    <div id="splash">
+        <div class="logo"><i class="fas fa-comment-dots"></i></div>
+        <h1>HaloApp</h1>
+        <div class="loader"><div class="bar"></div></div>
+        <div class="credit">dikembangkan oleh <span>Aufar Pratama</span></div>
+    </div>
+
+    <!-- ============================================================
+    AUTH — Registrasi & Login
+    ============================================================ -->
+    <div id="auth-container">
+        <div class="auth-box" id="auth-box">
+            <div class="auth-icon"><i class="fas fa-comment-dots"></i></div>
+            <h2 id="auth-title">Daftar Akun</h2>
+            <div class="sub" id="auth-sub">Mulai gunakan HaloApp sekarang</div>
+
+            <div id="auth-form">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Nama Pengguna</label>
+                    <input type="text" id="auth-username" placeholder="Masukkan username" />
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Kata Sandi</label>
+                    <input type="password" id="auth-password" placeholder="Min. 4 karakter" />
+                </div>
+                <div class="form-group" id="auth-display-group">
+                    <label><i class="fas fa-address-card"></i> Nama Tampilan</label>
+                    <input type="text" id="auth-display" placeholder="Nama yang terlihat" />
+                </div>
+                <button class="btn-primary" id="auth-submit-btn">Daftar</button>
+                <div class="error-msg" id="auth-error"></div>
+                <div class="success-msg" id="auth-success"></div>
+            </div>
+
+            <div class="auth-switch">
+                <span id="auth-switch-text">Sudah punya akun?</span>
+                <a id="auth-switch-link">Masuk</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    APP UTAMA
+    ============================================================ -->
+    <div id="app">
+        <!-- Sidebar -->
+        <aside class="app-sidebar" id="app-sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <i class="fas fa-comment-dots"></i>
+                    <span>HaloApp</span>
+                </div>
+                <button class="settings-btn" id="open-settings" title="Pengaturan"><i class="fas fa-palette"></i></button>
+            </div>
+
+            <div class="user-profile" id="user-profile-sidebar">
+                <div class="avatar" id="sidebar-avatar">A</div>
+                <div class="info">
+                    <div class="name" id="sidebar-name">Pengguna</div>
+                    <div class="status"><i class="fas fa-circle"></i> Online</div>
+                </div>
+            </div>
+
+            <div class="search-users">
+                <div class="search-icon">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-users-input" placeholder="Cari pengguna..." />
+                </div>
+            </div>
+
+            <div class="user-list" id="user-list">
+                <!-- Daftar pengguna akan diisi JavaScript -->
+            </div>
+
+            <div class="sidebar-footer">
+                dikembangkan oleh <span>Aufar Pratama</span>
+            </div>
+        </aside>
+
+        <!-- Chat Area -->
+        <section class="chat-area">
+            <div class="chat-header">
+                <div class="chat-user" id="chat-user-header">
+                    <div class="avatar-md" id="chat-avatar" style="background:#7c3aed;">?</div>
+                    <div class="info">
+                        <div class="name" id="chat-name">Pilih Pengguna</div>
+                        <div class="status" id="chat-status"><i class="fas fa-circle"></i> Offline</div>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button id="chat-clear" title="Hapus percakapan"><i class="fas fa-trash-alt"></i></button>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="empty-chat">
+                    <i class="fas fa-comment-dots"></i>
+                    <p>Pilih pengguna untuk mulai mengobrol</p>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <input type="text" id="chat-input" placeholder="Ketik pesan..." disabled />
+                    <button class="attach-btn" id="attach-btn" disabled>
+                        <i class="fas fa-paperclip"></i>
+                        <input type="file" id="file-input" accept="image/*,.pdf,.doc,.docx,.txt,.zip" multiple />
+                    </button>
+                    <button class="attach-btn" id="camera-btn" disabled>
+                        <i class="fas fa-camera"></i>
+                        <input type="file" id="camera-input" accept="image/*" capture="environment" />
+                    </button>
+                </div>
+                <button class="send-btn" id="send-btn" disabled><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </section>
+    </div>
+
+    <!-- ============================================================
+    SETTINGS MODAL
+    ============================================================ -->
+    <div id="settings-modal">
+        <div class="modal-box">
+            <h3><i class="fas fa-palette" style="color:var(--primary-light);margin-right:8px;"></i>Pengaturan</h3>
+            <div class="sub">Sesuaikan tampilan HaloApp</div>
+
+            <div class="form-group">
+                <label><i class="fas fa-fill-drip"></i> Warna Utama</label>
+                <input type="color" id="color-picker" value="#7c3aed" />
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-user-edit"></i> Ubah Nama Tampilan</label>
+                <input type="text" id="display-name-input" placeholder="Nama baru" />
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-save" id="settings-save"><i class="fas fa-check"></i> Simpan</button>
+                <button class="btn-close" id="settings-close"><i class="fas fa-times"></i> Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    FILE PREVIEW MODAL
+    ============================================================ -->
+    <div id="file-preview-modal">
+        <div class="preview-box">
+            <button class="close-preview" id="close-preview-btn"><i class="fas fa-times"></i></button>
+            <img id="preview-image" src="" alt="Preview" />
+            <div class="file-info" id="preview-info">
+                <i class="fas fa-file"></i>
+                <span id="preview-filename">file.jpg</span>
+                <span style="margin-left:auto;opacity:0.5;" id="preview-size">0 KB</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    TOAST
+    ============================================================ -->
+    <div id="toast"><i class="fas fa-info-circle"></i><span id="toast-msg"></span></div>
+
+    <!-- ============================================================
+    JAVASCRIPT — SEMUA LOGIKA
+    ============================================================ -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ============================================================
+            // 1. SPLASH
+            // ============================================================
+            setTimeout(() => {
+                document.getElementById('splash').classList.add('hidden');
+            }, 2400);
+
+            // ============================================================
+            // 2. DATA & STORAGE HELPERS
+            // ============================================================
+            function getUsers() {
+                return JSON.parse(localStorage.getItem('haloapp_users') || '[]');
+            }
+
+            function setUsers(users) {
+                localStorage.setItem('haloapp_users', JSON.stringify(users));
+            }
+
+            function getMessages(sender, receiver) {
+                const key = `haloapp_msgs_${[sender, receiver].sort().join('_')}`;
+                return JSON.parse(localStorage.getItem(key) || '[]');
+            }
+
+            function setMessages(sender, receiver, msgs) {
+                const key = `haloapp_msgs_${[sender, receiver].sort().join('_')}`;
+                localStorage.setItem(key, JSON.stringify(msgs));
+            }
+
+            function getCurrentUser() {
+                return localStorage.getItem('haloapp_current_user') || null;
+            }
+
+            function setCurrentUser(username) {
+                if (username) {
+                    localStorage.setItem('haloapp_current_user', username);
+                } else {
+                    localStorage.removeItem('haloapp_current_user');
+                }
+            }
+
+            function generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            }
+
+            function formatTime(ts) {
+                const d = new Date(ts);
+                return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function formatDate(ts) {
+                const d = new Date(ts);
+                return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            }
+
+            function getColorForUser(username) {
+                const colors = ['#7c3aed', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ef4444', '#14b8a6', '#f97316',
+                    '#6366f1'
+                ];
+                let hash = 0;
+                for (let i = 0; i < username.length; i++) {
+                    hash = username.charCodeAt(i) + ((hash << 5) - hash);
+                }
+                return colors[Math.abs(hash) % colors.length];
+            }
+
+            // ============================================================
+            // 3. TOAST
+            // ============================================================
+            let toastTimeout = null;
+
+            function showToast(msg, icon = 'fa-info-circle') {
+                const el = document.getElementById('toast');
+                const span = document.getElementById('toast-msg');
+                span.textContent = msg;
+                el.querySelector('i').className = `fas ${icon}`;
+                el.classList.add('show');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    el.classList.remove('show');
+                }, 2800);
+            }
+
+            // ============================================================
+            // 4. AUTH
+            // ============================================================
+            const authContainer = document.getElementById('auth-container');
+            const authBox = document.getElementById('auth-box');
+            const authTitle = document.getElementById('auth-title');
+            const authSub = document.getElementById('auth-sub');
+            const authUsername = document.getElementById('auth-username');
+            const authPassword = document.getElementById('auth-password');
+            const authDisplay = document.getElementById('auth-display');
+            const authDisplayGroup = document.getElementById('auth-display-group');
+            const authSubmitBtn = document.getElementById('auth-submit-btn');
+            const authError = document.getElementById('auth-error');
+            const authSuccess = document.getElementById('auth-success');
+            const authSwitchText = document.getElementById('auth-switch-text');
+            const authSwitchLink = document.getElementById('auth-switch-link');
+
+            let isLoginMode = false;
+
+            function switchAuthMode(toLogin) {
+                isLoginMode = toLogin;
+                if (toLogin) {
+                    authTitle.textContent = 'Masuk';
+                    authSub.textContent = 'Selamat datang kembali!';
+                    authSubmitBtn.textContent = 'Masuk';
+                    authSwitchText.textContent = 'Belum punya akun?';
+                    authSwitchLink.textContent = 'Daftar';
+                    authDisplayGroup.style.display = 'none';
+                    authError.textContent = '';
+                    authSuccess.textContent = '';
+                } else {
+                    authTitle.textContent = 'Daftar Akun';
+                    authSub.textContent = 'Mulai gunakan HaloApp sekarang';
+                    authSubmitBtn.textContent = 'Daftar';
+                    authSwitchText.textContent = 'Sudah punya akun?';
+                    authSwitchLink.textContent = 'Masuk';
+                    authDisplayGroup.style.display = 'block';
+                    authError.textContent = '';
+                    authSuccess.textContent = '';
+                }
+            }
+
+            authSwitchLink.addEventListener('click', () => {
+                switchAuthMode(!isLoginMode);
+            });
+
+            function handleAuth() {
+                const username = authUsername.value.trim();
+                const password = authPassword.value.trim();
+                const display = authDisplay.value.trim() || username;
+
+                authError.textContent = '';
+                authSuccess.textContent = '';
+
+                if (!username || !password) {
+                    authError.textContent = 'Harap isi semua field.';
+                    return;
+                }
+                if (password.length < 4) {
+                    authError.textContent = 'Kata sandi minimal 4 karakter.';
+                    return;
+                }
+
+                const users = getUsers();
+
+                if (isLoginMode) {
+                    // LOGIN
+                    const user = users.find(u => u.username === username && u.password === password);
+                    if (!user) {
+                        authError.textContent = 'Username atau password salah.';
+                        return;
+                    }
+                    // Login sukses
+                    setCurrentUser(username);
+                    authSuccess.textContent = 'Login berhasil!';
+                    setTimeout(() => {
+                        authContainer.classList.add('hidden');
+                        initApp();
+                    }, 400);
+                } else {
+                    // REGISTER
+                    if (users.find(u => u.username === username)) {
+                        authError.textContent = 'Username sudah terdaftar.';
+                        return;
+                    }
+                    const newUser = {
+                        username,
+                        password,
+                        displayName: display,
+                        color: getColorForUser(username),
+                        registered: Date.now()
+                    };
+                    users.push(newUser);
+                    setUsers(users);
+                    authSuccess.textContent = 'Pendaftaran berhasil! Silakan masuk.';
+                    setTimeout(() => {
+                        switchAuthMode(true);
+                        authUsername.value = username;
+                        authPassword.value = '';
+                        authDisplay.value = '';
+                        authSuccess.textContent = '';
+                    }, 600);
+                }
+            }
+
+            authSubmitBtn.addEventListener('click', handleAuth);
+            authPassword.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAuth(); });
+            authUsername.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAuth(); });
+            authDisplay.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAuth(); });
+
+            // Cek session
+            if (getCurrentUser()) {
+                const users = getUsers();
+                if (users.find(u => u.username === getCurrentUser())) {
+                    authContainer.classList.add('hidden');
+                    initApp();
+                } else {
+                    setCurrentUser(null);
+                }
+            }
+
+            // ============================================================
+            // 5. APP INIT
+            // ============================================================
+            let currentUser = null;
+            let selectedUser = null;
+            let currentMessages = [];
+            let colorTheme = '#7c3aed';
+
+            function initApp() {
+                const username = getCurrentUser();
+                if (!username) return;
+                const users = getUsers();
+                const user = users.find(u => u.username === username);
+                if (!user) return;
+                currentUser = user;
+
+                document.getElementById('app').classList.add('visible');
+
+                // Set warna dari user
+                colorTheme = user.color || '#7c3aed';
+                applyTheme(colorTheme);
+
+                // Sidebar profile
+                document.getElementById('sidebar-avatar').textContent = user.displayName.charAt(0).toUpperCase();
+                document.getElementById('sidebar-avatar').style.background = colorTheme;
+                document.getElementById('sidebar-name').textContent = user.displayName;
+
+                // Settings modal
+                document.getElementById('color-picker').value = colorTheme;
+                document.getElementById('display-name-input').value = user.displayName;
+
+                // Render user list
+                renderUserList();
+
+                // Event listeners
+                document.getElementById('open-settings').addEventListener('click', () => {
+                    document.getElementById('settings-modal').classList.add('open');
+                });
+
+                document.getElementById('settings-close').addEventListener('click', () => {
+                    document.getElementById('settings-modal').classList.remove('open');
+                });
+
+                document.getElementById('settings-save').addEventListener('click', saveSettings);
+
+                document.getElementById('send-btn').addEventListener('click', sendMessage);
+                document.getElementById('chat-input').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') sendMessage();
+                });
+
+                document.getElementById('search-users-input').addEventListener('input', renderUserList);
+
+                document.getElementById('attach-btn').addEventListener('click', () => {
+                    document.getElementById('file-input').click();
+                });
+                document.getElementById('file-input').addEventListener('change', handleFileAttach);
+
+                document.getElementById('camera-btn').addEventListener('click', () => {
+                    document.getElementById('camera-input').click();
+                });
+                document.getElementById('camera-input').addEventListener('change', handleCameraAttach);
+
+                document.getElementById('chat-clear').addEventListener('click', clearChat);
+
+                document.getElementById('close-preview-btn').addEventListener('click', () => {
+                    document.getElementById('file-preview-modal').classList.remove('open');
+                });
+                document.getElementById('file-preview-modal').addEventListener('click', (e) => {
+                    if (e.target === e.currentTarget) {
+                        document.getElementById('file-preview-modal').classList.remove('open');
+                    }
+                });
+
+                // Pilih user pertama otomatis jika ada
+                const otherUsers = getOtherUsers();
+                if (otherUsers.length > 0) {
+                    selectUser(otherUsers[0].username);
+                }
+
+                showToast('Selamat datang, ' + user.displayName + '!', 'fa-smile');
+            }
+
+            function getOtherUsers() {
+                const users = getUsers();
+                return users.filter(u => u.username !== currentUser.username);
+            }
+
+            function renderUserList() {
+                const list = document.getElementById('user-list');
+                const search = document.getElementById('search-users-input').value.toLowerCase();
+                const users = getOtherUsers();
+
+                const filtered = users.filter(u =>
+                    u.displayName.toLowerCase().includes(search) ||
+                    u.username.toLowerCase().includes(search)
+                );
+
+                if (filtered.length === 0) {
+                    list.innerHTML = `
+                        <div style="padding:20px;text-align:center;color:var(--text-muted);font-size:14px;">
+                            <i class="fas fa-user-slash" style="font-size:24px;display:block;margin-bottom:8px;"></i>
+                            ${search ? 'Tidak ada hasil' : 'Belum ada pengguna lain. Ajak teman daftar!'}
+                        </div>
+                    `;
+                    return;
+                }
+
+                list.innerHTML = filtered.map(u => {
+                    const isActive = selectedUser === u.username;
+                    const msgs = getMessages(currentUser.username, u.username);
+                    const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+                    const lastText = lastMsg ? (lastMsg.file ? '📎 ' + lastMsg.file.name : lastMsg.text) : '';
+                    const lastTime = lastMsg ? formatTime(lastMsg.timestamp) : '';
+                    const color = u.color || getColorForUser(u.username);
+                    return `
+                        <div class="user-item ${isActive ? 'active' : ''}" data-username="${u.username}">
+                            <div class="avatar-sm" style="background:${color};">${u.displayName.charAt(0).toUpperCase()}</div>
+                            <div class="info">
+                                <div class="name">${u.displayName}</div>
+                                <div class="last-msg">${lastText ? (lastText.length > 30 ? lastText.slice(0,30)+'…' : lastText) : 'Belum ada pesan'}</div>
+                            </div>
+                            <div class="${true ? 'badge-online' : 'badge-offline'}"></div>
+                            ${lastTime ? `<div class="time">${lastTime}</div>` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                // Klik user
+                list.querySelectorAll('.user-item').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const username = el.dataset.username;
+                        if (username) selectUser(username);
+                    });
+                });
+            }
+
+            function selectUser(username) {
+                const users = getUsers();
+                const user = users.find(u => u.username === username);
+                if (!user) return;
+
+                selectedUser = username;
+                renderUserList();
+
+                // Update header
+                document.getElementById('chat-avatar').textContent = user.displayName.charAt(0).toUpperCase();
+                document.getElementById('chat-avatar').style.background = user.color || getColorForUser(username);
+                document.getElementById('chat-name').textContent = user.displayName;
+                document.getElementById('chat-status').innerHTML = `<i class="fas fa-circle"></i> Online`;
+
+                // Enable input
+                document.getElementById('chat-input').disabled = false;
+                document.getElementById('send-btn').disabled = false;
+                document.getElementById('attach-btn').disabled = false;
+                document.getElementById('camera-btn').disabled = false;
+                document.getElementById('chat-input').focus();
+
+                // Load messages
+                loadMessages();
+            }
+
+            function loadMessages() {
+                if (!selectedUser) return;
+                const msgs = getMessages(currentUser.username, selectedUser);
+                currentMessages = msgs;
+                renderMessages();
+            }
+
+            function renderMessages() {
+                const container = document.getElementById('chat-messages');
+                if (!selectedUser) {
+                    container.innerHTML = `
+                        <div class="empty-chat">
+                            <i class="fas fa-comment-dots"></i>
+                            <p>Pilih pengguna untuk mulai mengobrol</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (currentMessages.length === 0) {
+                    const user = getUsers().find(u => u.username === selectedUser);
+                    container.innerHTML = `
+                        <div class="empty-chat">
+                            <i class="fas fa-comment-dots"></i>
+                            <p>Belum ada pesan dengan ${user ? user.displayName : selectedUser}</p>
+                            <p style="font-size:12px;opacity:0.5;">Mulai obrolan sekarang!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '';
+                let lastDate = '';
+                currentMessages.forEach(msg => {
+                    const isSent = msg.sender === currentUser.username;
+                    const date = formatDate(msg.timestamp);
+                    if (date !== lastDate) {
+                        html += `<div style="text-align:center;font-size:11px;color:var(--text-muted);padding:12px 0 6px;opacity:0.6;">${date}</div>`;
+                        lastDate = date;
+                    }
+                    html += `<div class="msg ${isSent ? 'sent' : 'received'}">`;
+                    if (msg.text) {
+                        html += msg.text;
+                    }
+                    if (msg.file) {
+                        const isImage = msg.file.type && msg.file.type.startsWith('image/');
+                        if (isImage) {
+                            html += `
+                                <div class="file-attachment" data-file="${msg.file.data}" data-name="${msg.file.name}" data-size="${msg.file.size}">
+                                    <i class="fas fa-image"></i>
+                                    <span class="file-name">${msg.file.name}</span>
+                                </div>
+                            `;
+                        } else {
+                            html += `
+                                <div class="file-attachment" data-file="${msg.file.data}" data-name="${msg.file.name}" data-size="${msg.file.size}">
+                                    <i class="fas fa-paperclip"></i>
+                                    <span class="file-name">${msg.file.name}</span>
+                                </div>
+                            `;
+                        }
+                    }
+                    html += `<span class="time">${formatTime(msg.timestamp)}</span>`;
+                    html += `</div>`;
+                });
+
+                container.innerHTML = html;
+
+                // Klik attachment untuk preview
+                container.querySelectorAll('.file-attachment').forEach(el => {
+                    el.addEventListener('click', function() {
+                        const data = this.dataset.file;
+                        const name = this.dataset.name;
+                        const size = this.dataset.size;
+                        if (data && data.startsWith('data:image')) {
+                            const modal = document.getElementById('file-preview-modal');
+                            document.getElementById('preview-image').src = data;
+                            document.getElementById('preview-image').style.display = 'block';
+                            document.getElementById('preview-filename').textContent = name;
+                            document.getElementById('preview-size').textContent = size ? (Math.round(parseInt(
+                                size) / 1024) + ' KB') : '';
+                            modal.classList.add('open');
+                        } else {
+                            showToast('File tidak dapat dipreview', 'fa-file');
+                        }
+                    });
+                });
+
+                // Scroll ke bawah
+                container.scrollTop = container.scrollHeight;
+            }
+
+            // ============================================================
+            // 6. SEND MESSAGE
+            // ============================================================
+            function sendMessage() {
+                const input = document.getElementById('chat-input');
+                const text = input.value.trim();
+                if (!text && !pendingFile) {
+                    showToast('Ketik pesan atau lampirkan file', 'fa-info');
+                    return;
+                }
+                if (!selectedUser) {
+                    showToast('Pilih pengguna terlebih dahulu', 'fa-info');
+                    return;
+                }
+
+                const msg = {
+                    id: generateId(),
+                    sender: currentUser.username,
+                    receiver: selectedUser,
+                    text: text || '',
+                    timestamp: Date.now(),
+                    file: pendingFile || null
+                };
+
+                // Simpan
+                const msgs = getMessages(currentUser.username, selectedUser);
+                msgs.push(msg);
+                setMessages(currentUser.username, selectedUser, msgs);
+                currentMessages = msgs;
+
+                // Reset
+                input.value = '';
+                pendingFile = null;
+                document.getElementById('file-input').value = '';
+                document.getElementById('camera-input').value = '';
+
+                renderMessages();
+                renderUserList();
+
+                // Simulasi balasan otomatis (jika penerima adalah "bot" atau untuk demo)
+                // Tapi kita biarkan user lain membalas secara manual melalui UI
+
+                // Scroll
+                const container = document.getElementById('chat-messages');
+                container.scrollTop = container.scrollHeight;
+
+                // Kirim notifikasi ke "penerima" (simulasi)
+                // Dalam real app ini, kita simpan di localStorage dan ketika user lain login, mereka melihat pesan
+                showToast('Pesan terkirim!', 'fa-check-circle');
+            }
+
+            let pendingFile = null;
+
+            function handleFileAttach(e) {
+                const files = e.target.files;
+                if (!files || files.length === 0) return;
+                const file = files[0];
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('Ukuran file maksimal 5MB', 'fa-exclamation-triangle');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    pendingFile = {
+                        name: file.name,
+                        type: file.type,
+                        size: file.size,
+                        data: ev.target.result
+                    };
+                    showToast('File siap: ' + file.name, 'fa-paperclip');
+                    // Kirim otomatis jika ada pesan atau tunggu user klik send
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+            }
+
+            function handleCameraAttach(e) {
+                const files = e.target.files;
+                if (!files || files.length === 0) return;
+                const file = files[0];
+                if (file.size > 10 * 1024 * 1024) {
+                    showToast('Ukuran gambar maksimal 10MB', 'fa-exclamation-triangle');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    pendingFile = {
+                        name: file.name || 'Foto_' + Date.now() + '.jpg',
+                        type: file.type || 'image/jpeg',
+                        size: file.size,
+                        data: ev.target.result
+                    };
+                    showToast('📸 Foto siap dikirim!', 'fa-camera');
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+            }
+
+            // ============================================================
+            // 7. CLEAR CHAT
+            // ============================================================
+            function clearChat() {
+                if (!selectedUser) return;
+                if (!confirm('Hapus semua pesan dengan pengguna ini?')) return;
+                const key = `haloapp_msgs_${[currentUser.username, selectedUser].sort().join('_')}`;
+                localStorage.removeItem(key);
+                currentMessages = [];
+                renderMessages();
+                renderUserList();
+                showToast('Percakapan dibersihkan', 'fa-trash-alt');
+            }
+
+            // ============================================================
+            // 8. SETTINGS
+            // ============================================================
+            function saveSettings() {
+                const color = document.getElementById('color-picker').value;
+                const newDisplay = document.getElementById('display-name-input').value.trim();
+
+                if (color) {
+                    colorTheme = color;
+                    applyTheme(color);
+                    // Update user color
+                    const users = getUsers();
+                    const user = users.find(u => u.username === currentUser.username);
+                    if (user) {
+                        user.color = color;
+                        setUsers(users);
+                        currentUser.color = color;
+                    }
+                    document.getElementById('sidebar-avatar').style.background = color;
+                }
+
+                if (newDisplay && newDisplay !== currentUser.displayName) {
+                    const users = getUsers();
+                    const user = users.find(u => u.username === currentUser.username);
+                    if (user) {
+                        user.displayName = newDisplay;
+                        setUsers(users);
+                        currentUser.displayName = newDisplay;
+                        document.getElementById('sidebar-name').textContent = newDisplay;
+                        document.getElementById('sidebar-avatar').textContent = newDisplay.charAt(0).toUpperCase();
+                        // Update chat header if selected
+                        if (selectedUser) {
+                            const selUser = users.find(u => u.username === selectedUser);
+                            if (selUser) {
+                                document.getElementById('chat-name').textContent = selUser.displayName;
+                                document.getElementById('chat-avatar').textContent = selUser.displayName.charAt(0)
+                                    .toUpperCase();
+                            }
+                        }
+                        renderUserList();
+                        showToast('Nama tampilan diperbarui!', 'fa-check');
+                    }
+                }
+
+                document.getElementById('settings-modal').classList.remove('open');
+                showToast('Pengaturan disimpan!', 'fa-check-circle');
+            }
+
+            function applyTheme(color) {
+                document.documentElement.style.setProperty('--primary', color);
+                document.documentElement.style.setProperty('--primary-light', color + 'cc');
+                document.documentElement.style.setProperty('--primary-dark', color);
+                document.documentElement.style.setProperty('--primary-glow', color + '40');
+                document.documentElement.style.setProperty('--sent-msg', color);
+                // Update button colors
+                document.querySelectorAll('.btn-primary, .send-btn, .btn-save').forEach(el => {
+                    if (el.tagName === 'BUTTON') {
+                        el.style.background = color;
+                    }
+                });
+                document.querySelectorAll('.avatar, .avatar-sm, .avatar-md').forEach(el => {
+                    if (!el.dataset.original) {
+                        // We set dynamically
+                    }
+                });
+                // Re-render user list to update colors
+                renderUserList();
+            }
+
+            // ============================================================
+            // 9. NOTIFIKASI & AUTO REFRESH
+            // ============================================================
+            // Refresh user list & messages setiap 3 detik (simulasi real-time)
+            setInterval(() => {
+                if (document.getElementById('app').classList.contains('visible')) {
+                    // Refresh user list
+                    renderUserList();
+                    // Refresh messages if selected
+                    if (selectedUser) {
+                        const newMsgs = getMessages(currentUser.username, selectedUser);
+                        if (JSON.stringify(newMsgs) !== JSON.stringify(currentMessages)) {
+                            currentMessages = newMsgs;
+                            renderMessages();
+                        }
+                    }
+                }
+            }, 3000);
+
+            // ============================================================
+            // 10. KEYBOARD SHORTCUTS
+            // ============================================================
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.getElementById('settings-modal').classList.remove('open');
+                    document.getElementById('file-preview-modal').classList.remove('open');
+                }
+            });
+
+            // ============================================================
+            // 11. FILE PREVIEW CLOSE
+            // ============================================================
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.getElementById('file-preview-modal').classList.remove('open');
+                }
+            });
+
+            // ============================================================
+            // 12. INIT IF LOGGED IN
+            // ============================================================
+            if (getCurrentUser()) {
+                const users = getUsers();
+                if (users.find(u => u.username === getCurrentUser())) {
+                    // sudah di-handle di atas
+                }
+            }
+
+            console.log('🚀 HaloApp — dikembangkan oleh Aufar Pratama');
+            console.log('📱 Selamat bergabung!');
+
+        })();
+    </script>
+
+</body>
+</html>
